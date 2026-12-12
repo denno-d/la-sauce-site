@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Sauce | Cameroonian Restaurant</title>
+  <meta name="description" content="Order Cameroonian food online: Ndolé, Eru, Tobassi chicken, Kamer burgers, seafood boils and bissap.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#top">La Sauce</a>
+    <button class="cart-btn" id="openCart">Cart (<span id="count">0</span>)</button>
+  </header>
+
+  <section class="hero">
+    <h1>Your Cameroonian food experience starts here.</h1>
+    <p>Charcoal-grilled chicken, Ndolé, Eru, seafood boils and cold bissap. Order here and we deliver.</p>
+    <a class="btn" href="#menu">Order now</a>
+  </section>
+
+  <nav class="cats" id="cats" aria-label="Menu categories"></nav>
+  <main id="menu"></main>
+
+  <aside class="cart" id="cart" aria-label="Your order">
+    <div class="cart-head"><h2>Your order</h2><button id="closeCart" aria-label="Close">✕</button></div>
+    <ul id="lines"></ul>
+    <p class="total">Total: <strong id="total">KES 0</strong></p>
+    <form id="form">
+      <label>Name <input name="name" required></label>
+      <label>Phone <input name="phone" type="tel" required></label>
+      <label>Branch
+        <select name="branch"><option value="Runda">Runda Mall</option><option value="Prestige">Prestige Plaza</option></select>
+      </label>
+      <label>Order type
+        <select name="type" id="type"><option>Delivery</option><option>Pickup</option></select>
+      </label>
+      <label id="addr">Delivery address <input name="address"></label>
+      <label>Payment
+        <select name="pay"><option>M-Pesa</option><option>Cash on delivery or pickup</option></select>
+      </label>
+      <p class="note" id="payNote"></p>
+      <button class="btn" type="submit">Send order on WhatsApp</button>
+    </form>
+  </aside>
+
+  <footer>
+    <p>La Sauce Restaurant · Runda Mall: 0717 974 444 · Prestige Plaza: 0143 001 000</p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
