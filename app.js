@@ -1,6 +1,12 @@
 // ===== EDIT THESE =====
 const WHATSAPP = { Runda: "254717974444", Prestige: "254143001000" }; // branch numbers, country code first
 const TILL = "000000"; // M-Pesa till or paybill number to show customers
+// EDIT: delivery areas and fees (KES) for each branch. Use null when the branch must quote the fee (far areas).
+const ZONES = {
+  Runda: [["Runda and Kiambu Road (near the mall)", 150], ["Muthaiga, Thome, Garden Estate", 300], ["Other area (we will quote you)", null]],
+  Prestige: [["Kilimani, Kileleshwa, Lavington", 150], ["Westlands, Upper Hill, Hurlingham", 250], ["Karen, Langata or other area (we will quote you)", null]]
+};
+const IMAGES = {}; // photos by dish name, e.g. "Suya": "images/suya.jpg" (put the files in an images folder)
 
 // Menu: [name, price in KES, description, preOrder?]
 const MENU = [
@@ -78,6 +84,7 @@ MENU.forEach((cat, ci) => {
     row.innerHTML = `<div><h3></h3>${desc ? "<p></p>" : ""}${pre ? '<span class="tag">Pre-order: at least 24 hours ahead</span>' : ""}</div>
       <div class="buy"><span class="price">${kes(price)}</span><button class="add">Add</button></div>`;
     row.querySelector("h3").textContent = name;
+    if (IMAGES[name]) { const im = new Image(); im.src = IMAGES[name]; im.alt = name; im.loading = "lazy"; im.onerror = () => im.remove(); row.insertBefore(im, row.firstChild); }
     if (desc) row.querySelector("p").textContent = desc;
     row.querySelector(".add").onclick = () => { add(name, price, pre); $("cart").classList.add("open"); };
     sec.appendChild(row);
@@ -95,6 +102,9 @@ function change(name, d) {
   draw();
 }
 function total() { return Object.values(cart).reduce((s, l) => s + l.price * l.qty, 0); }
+function fee() { // 0 for pickup, a number for a priced area, null when the branch must quote
+  return f.type.value !== "Delivery" ? 0 : ZONES[f.branch.value][f.zone.value][1];
+}
 
 function draw() {
   const lines = $("lines"); lines.innerHTML = "";
@@ -107,20 +117,34 @@ function draw() {
     lines.appendChild(li);
   });
   $("count").textContent = Object.values(cart).reduce((s, l) => s + l.qty, 0);
-  $("total").textContent = kes(total());
+  const fe = fee();
+  const ft = f.type.value !== "Delivery" ? "Pickup, no delivery fee" : fe === null ? "Delivery fee: we will quote you" : `Delivery fee ${kes(fe)}`;
+  $("feeLine").textContent = `Items ${kes(total())} · ${ft}`;
+  $("total").textContent = kes(total() + (fe || 0)) + (fe === null ? " + delivery" : "");
 }
 
 $("openCart").onclick = () => $("cart").classList.add("open");
 $("closeCart").onclick = () => $("cart").classList.remove("open");
 
 const f = $("form");
-function updateForm() {
-  $("addr").style.display = f.type.value === "Delivery" ? "block" : "none";
-  $("payNote").textContent = f.pay.value === "M-Pesa"
-    ? `Pay by M-Pesa to till ${TILL} after we confirm your order, and send us the confirmation message.`
-    : "Pay in cash when your order arrives or when you collect it.";
+function fillZones() {
+  f.zone.innerHTML = "";
+  ZONES[f.branch.value].forEach(([label], i) => f.zone.add(new Option(label, i)));
 }
-f.type.onchange = f.pay.onchange = updateForm; updateForm();
+function updateForm() {
+  const del = f.type.value === "Delivery";
+  $("addr").style.display = del ? "block" : "none";
+  $("zoneLbl").style.display = del ? "block" : "none";
+  f.pay.options[1].disabled = del; // cash is for pickup only
+  if (del) f.pay.value = "M-Pesa";
+  $("payNote").textContent = del
+    ? `Delivery orders are paid by M-Pesa before dispatch. We confirm your total and any delivery fee on WhatsApp, then you pay to till ${TILL}.`
+    : f.pay.value === "M-Pesa" ? `Pay by M-Pesa to till ${TILL} after we confirm your order.` : "Pay in cash when you collect your order.";
+  draw();
+}
+f.branch.onchange = () => { fillZones(); updateForm(); };
+f.type.onchange = f.pay.onchange = f.zone.onchange = updateForm;
+fillZones(); updateForm();
 
 f.onsubmit = (e) => {
   e.preventDefault();
@@ -129,7 +153,17 @@ f.onsubmit = (e) => {
   const lines = Object.entries(cart).map(([n, l]) => `• ${l.qty} x ${n} (${kes(l.price * l.qty)})`);
   const pre = Object.values(cart).some((l) => l.pre) ? "\nNote: contains pre-order items (24 hours notice)." : "";
   const msg = `New order from the website\nName: ${f.name.value}\nPhone: ${f.phone.value}\n${f.type.value}` +
-    (f.type.value === "Delivery" ? `: ${f.address.value}` : "") +
-    `\nPayment: ${f.pay.value}\n\n${lines.join("\n")}\n\nTotal: ${kes(total())} (delivery fee not included)${pre}`;
+    (f.type.value === "Delivery" ? `: ${f.address.value}, area: ${f.zone.selectedOptions[0].text}` : "") +
+    `\nPayment: ${f.pay.value}\n\n${lines.join("\n")}\n\nItems: ${kes(total())}\nDelivery: ${f.type.value !== "Delivery" ? "none (pickup)" : fee() === null ? "fee to be quoted by the branch" : kes(fee())}\nTotal: ${fee() === null ? kes(total()) + " + delivery fee" : kes(total() + fee())}${pre}`;
   window.open(`https://wa.me/${WHATSAPP[f.branch.value]}?text=${encodeURIComponent(msg)}`, "_blank");
+};
+
+// ===== Table booking =====
+const bk = $("bookForm");
+bk.date.min = new Date().toISOString().split("T")[0];
+bk.onsubmit = (e) => {
+  e.preventDefault();
+  const msg = `Table booking request\nName: ${bk.bname.value}\nPhone: ${bk.bphone.value}\nBranch: ${bk.bbranch.selectedOptions[0].text}` +
+    `\nDate: ${bk.date.value}\nTime: ${bk.time.value}\nGuests: ${bk.guests.value}` + (bk.note.value ? `\nNote: ${bk.note.value}` : "");
+  window.open(`https://wa.me/${WHATSAPP[bk.bbranch.value]}?text=${encodeURIComponent(msg)}`, "_blank");
 };

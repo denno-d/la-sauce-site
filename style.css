@@ -37,3 +37,9 @@ form input,form select{display:block;width:100%;margin-top:.2rem;padding:.6rem;b
 .note{background:#fff8d6;padding:.6rem;border-radius:6px;font-size:.88rem}
 footer{background:var(--deep);padding:1.5rem 1.2rem;text-align:center;color:var(--soft)}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.hdr{display:flex;align-items:center;gap:1.2rem}
+.link{color:#fff;text-decoration:none}.link:hover{color:var(--yellow)}
+.item>div:first-of-type{flex:1}
+.item img{width:88px;height:88px;object-fit:cover;border-radius:10px}
+.book{max-width:34rem;margin:1rem auto 3rem;padding:1.5rem;background:#fff;color:#111;border-radius:12px}
+.book h2{margin:0 0 .3rem;color:var(--blue);font-family:Georgia,serif}

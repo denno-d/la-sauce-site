@@ -10,7 +10,7 @@
 <body>
   <header class="top">
     <a class="brand" href="#top">La Sauce</a>
-    <button class="cart-btn" id="openCart">Cart (<span id="count">0</span>)</button>
+    <div class="hdr"><a class="link" href="#book">Book a table</a><button class="cart-btn" id="openCart">Cart (<span id="count">0</span>)</button></div>
   </header>
 
   <section class="hero">
@@ -22,9 +22,27 @@
   <nav class="cats" id="cats" aria-label="Menu categories"></nav>
   <main id="menu"></main>
 
+  <section class="book" id="book">
+    <h2>Book a table</h2>
+    <p>Reserve seats at Runda Mall or Prestige Plaza. We confirm on WhatsApp.</p>
+    <form id="bookForm">
+      <label>Name <input name="bname" required></label>
+      <label>Phone <input name="bphone" type="tel" required></label>
+      <label>Branch
+        <select name="bbranch"><option value="Runda">Runda Mall</option><option value="Prestige">Prestige Plaza</option></select>
+      </label>
+      <label>Date <input name="date" type="date" required></label>
+      <label>Time <input name="time" type="time" required></label>
+      <label>Number of guests <input name="guests" type="number" min="1" max="30" value="2" required></label>
+      <label>Notes (optional) <input name="note"></label>
+      <button class="btn" type="submit">Request booking on WhatsApp</button>
+    </form>
+  </section>
+
   <aside class="cart" id="cart" aria-label="Your order">
     <div class="cart-head"><h2>Your order</h2><button id="closeCart" aria-label="Close">✕</button></div>
     <ul id="lines"></ul>
+    <p class="note" id="feeLine"></p>
     <p class="total">Total: <strong id="total">KES 0</strong></p>
     <form id="form">
       <label>Name <input name="name" required></label>
@@ -35,9 +53,10 @@
       <label>Order type
         <select name="type" id="type"><option>Delivery</option><option>Pickup</option></select>
       </label>
+      <label id="zoneLbl">Delivery area <select name="zone"></select></label>
       <label id="addr">Delivery address <input name="address"></label>
       <label>Payment
-        <select name="pay"><option>M-Pesa</option><option>Cash on delivery or pickup</option></select>
+        <select name="pay"><option>M-Pesa</option><option>Cash (pickup only)</option></select>
       </label>
       <p class="note" id="payNote"></p>
       <button class="btn" type="submit">Send order on WhatsApp</button>
